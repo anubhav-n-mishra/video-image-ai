@@ -486,7 +486,7 @@ async function runHeuristicCheck(ctx) {
   const combined = `${src} ${pageUrl} ${hints}`;
 
   if (AI_HINT_REGEX.test(combined)) {
-    score += 0.32;
+    score += 0.45;
     reasons.push("Known AI-generation terms found in URL or nearby text.");
   }
 
@@ -500,8 +500,17 @@ async function runHeuristicCheck(ctx) {
     reasons.push("URL query parameters resemble generation metadata.");
   }
 
-  const host = extractHostname(src || pageUrl);
-  if (/(midjourney|stability|openai|runway|replicate|civitai|tensor\.art|lexica|thispersondoesnotexist|thisartworkdoesnotexist|generated\.photos|deepai\.org|craiyon|dreamstudio|nightcafe|playgroundai|leonardo\.ai)/i.test(host)) {
+  // Check if page URL path contains AI tool names (e.g., reddit.com/r/midjourney)
+  const urlPath = (pageUrl + " " + src).toLowerCase();
+  if (/(\/r\/midjourney|\/r\/stablediffusion|\/r\/dalle|\/r\/deepdream|\/r\/aiart|\/r\/aigenerated)/i.test(urlPath)) {
+    score += 0.25;
+    reasons.push("Page is an AI art community.");
+  }
+
+  const srcHost = extractHostname(src);
+  const pageHost = extractHostname(pageUrl);
+  const AI_DOMAIN_RE = /(midjourney|stability|openai|runway|replicate|civitai|tensor\.art|lexica|thispersondoesnotexist|thisartworkdoesnotexist|generated\.photos|deepai\.org|craiyon|dreamstudio|nightcafe|playgroundai|leonardo\.ai)/i;
+  if (AI_DOMAIN_RE.test(srcHost) || AI_DOMAIN_RE.test(pageHost)) {
     score += 0.40;
     reasons.push("Domain is a known AI media generator.");
   }
